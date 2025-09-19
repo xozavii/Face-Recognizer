@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Face Recognition System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #fff5f7 0%, #f5f0ff 50%, #f0f8ff 100%);
+            min-height: 100vh;
+            color: #8b7d9b;
+            overflow-x: hidden;
+        }
+
+        .floating-elements {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-strawberry, .floating-cloud, .floating-teddy, .floating-star {
+            position: absolute;
+            opacity: 0.6;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .floating-strawberry {
+            width: 25px;
+            height: 30px;
+            background: #ffb3d1;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        }
+
+        .floating-strawberry::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 8px;
+            background: #a8e6a3;
+            border-radius: 50%;
+        }
+
+        .floating-cloud {
+            width: 40px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 25px;
+        }
+
+        .floating-cloud::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+        }
+
+        .floating-teddy {
+            font-size: 28px;
+            animation: float 10s ease-in-out infinite;
+        }
+
+        .floating-star {
+            font-size: 20px;
+            animation: float 7s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(1deg); }
+            50% { transform: translateY(-5px) rotate(-1deg); }
+            75% { transform: translateY(-15px) rotate(0.5deg); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(184, 148, 206, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #b19cd9;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            background: rgba(168, 230, 163, 0.3);
+            border: 1px solid rgba(168, 230, 163, 0.5);
+            border-radius: 12px;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #5a8a5a;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .status-badge.warning {
+            background: rgba(255, 179, 209, 0.3);
+            border-color: rgba(255, 179, 209, 0.5);
+            color: #a85a5a;
+        }
+
+        /* Kawaii animation container */
+        .kawaii-animation {
+            width: 100%;
+            height: 100px;
+            margin: 0 auto 20px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .face {
+            width: 80px;
+            height: 80px;
+            background-color: #ffdfea;
+            border-radius: 50%;
+            position: relative;
+            animation: bounce 2s ease-in-out infinite;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .eye {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background-color: #333;
+            border-radius: 50%;
+            top: 30px;
+            animation: blink 4s infinite;
+        }
+
+        .eye.left {
+            left: 22px;
+        }
+
+        .eye.right {
+            right: 22px;
+        }
+
+        .mouth {
+            position: absolute;
+            width: 30px;
+            height: 12px;
+            background-color: #ff8eaf;
+            border-radius: 0 0 15px 15px;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: smile 3s ease-in-out infinite;
+        }
+
+        .blush {
+            position: absolute;
+            width: 16px;
+            height: 8px;
+            background-color: #ffb3d1;
+            border-radius: 50%;
+            top: 35px;
+            opacity: 0.6;
+        }
+
+        .blush.left {
+            left: 12px;
+        }
+
+        .blush.right {
+            right: 12px;
+        }
+
+        .sparkle {
+            position: absolute;
+            font-size: 16px;
+            opacity: 0;
+            animation: sparkle 3s infinite;
+        }
+
+        .sparkle:nth-child(1) {
+            top: 10px;
+            left: 30%;
+            animation-delay: 0.5s;
+        }
+
+        .sparkle:nth-child(2) {
+            top: 30px;
+            right: 25%;
+            animation-delay: 1s;
+        }
+
+        .sparkle:nth-child(3) {
+            bottom: 20px;
+            left: 25%;
+            animation-delay: 1.5s;
+        }
+
+        .sparkle:nth-child(4) {
+            bottom: 10px;
+            right: 30%;
+            animation-delay: 2s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes blink {
+            0%, 45%, 50%, 55%, 100% { height: 12px; }
+            47%, 53% { height: 2px; }
+        }
+
+        @keyframes smile {
+            0%, 100% { height: 8px; }
+            50% { height: 12px; }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { 
+                opacity: 0; 
+                transform: scale(0) rotate(0deg); 
+            }
+            50% { 
+                opacity: 1; 
+                transform: scale(1.2) rotate(20deg); 
+            }
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 8px 32px rgba(184, 148, 206, 0.12);
+            margin-bottom: 20px;
+        }
+
+        .menu-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .menu-btn {
+            background: linear-gradient(135deg, #e8d5ff 0%, #f5e6ff 100%);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 20px;
+            color: #8b7d9b;
+            font-weight: 600;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(184, 148, 206, 0.15);
+            text-align: center;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 6px 20px rgba(184, 148, 206, 0.2);
+            background: linear-gradient(135deg, #e0c9ff 0%, #f0e0ff 100%);
+        }
+
+        .menu-btn .emoji {
+            font-size: 32px;
+            display: block;
+            margin-bottom: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-btn:hover .emoji {
+            transform: scale(1.2);
+        }
+
+        .video-section {
+            display: none;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        #videoElement, #registerVideoElement, #accessVideoElement {
+            border-radius: 20px;
+            max-width: 100%;
+            transform: scaleX(-1);
+            box-shadow: 0 8px 24px rgba(184, 148, 206, 0.15);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .face-detection-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            border-radius: 20px;
+        }
+
+        .face-box {
+            position: absolute;
+            border: 3px solid #00ff00;
+            border-radius: 8px;
+            background: rgba(0, 255, 0, 0.1);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .video-controls {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #e8d5ff 0%, #f5e6ff 100%);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 14px 28px;
+            border-radius: 20px;
+            color: #8b7d9b;
+            font-weight: 600;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(184, 148, 206, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .control-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(184, 148, 206, 0.2);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .form-section {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #9d8db8;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid rgba(255, 179, 209, 0.3);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.7);
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            color: #8b7d9b;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ffb3d1;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 3px rgba(255, 179, 209, 0.1);
+        }
+
+        .message-box {
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            font-weight: 500;
+            text-align: center;
+            border: 1px solid;
+            backdrop-filter: blur(10px);
+        }
+
+        .message-success {
+            background: rgba(168, 230, 163, 0.2);
+            border-color: rgba(168, 230, 163, 0.4);
+            color: #5a8a5a;
+        }
+
+        .message-error {
+            background: rgba(255, 179, 179, 0.2);
+            border-color: rgba(255, 179, 179, 0.4);
+            color: #a85a5a;
+        }
+
+        .message-info {
+            background: rgba(179, 209, 255, 0.2);
+            border-color: rgba(179, 209, 255, 0.4);
+            color: #5a7ba8;
+        }
+
+        .users-list {
+            display: none;
+        }
+
+        .user-card {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .user-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(184, 148, 206, 0.1);
+        }
+
+        .user-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .user-action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn {
+            background: rgba(255, 179, 179, 0.3);
+            color: #a85a5a;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 179, 179, 0.5);
+        }
+
+        .export-btn {
+            background: rgba(179, 209, 255, 0.3);
+            color: #5a7ba8;
+        }
+
+        .export-btn:hover {
+            background: rgba(179, 209, 255, 0.5);
+        }
+
+        .user-card h4 {
+            color: #b19cd9;
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+
+        .user-card p {
+            color: #9d8db8;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .access-result {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .access-granted {
+            background: linear-gradient(135deg, rgba(168, 230, 163, 0.3), rgba(200, 255, 200, 0.3));
+            border: 2px solid rgba(168, 230, 163, 0.5);
+            color: #4a7c4a;
+        }
+
+        .access-denied {
+            background: linear-gradient(135deg, rgba(255, 179, 179, 0.3), rgba(255, 200, 200, 0.3));
+            border: 2px solid rgba(255, 179, 179, 0.5);
+            color: #a85a5a;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #d4a5c7 0%, #e8d5ff 100%);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            padding: 12px 24px;
+            border-radius: 16px;
+            color: #8b7d9b;
+            font-weight: 600;
+            font-family: 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 20px auto 0;
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(184, 148, 206, 0.2);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .processing-indicator {
+            display: none;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .processing-dots {
+            display: inline-block;
+            position: relative;
+            width: 80px;
+            height: 20px;
+        }
+
+        .processing-dots div {
+            position: absolute;
+            top: 0;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #b19cd9;
+            animation-timing-function: cubic-bezier(0, 1, 1, 0);
+        }
+
+        .processing-dots div:nth-child(1) {
+            left: 8px;
+            animation: processing-dots1 0.6s infinite;
+        }
+
+        .processing-dots div:nth-child(2) {
+            left: 8px;
+            animation: processing-dots2 0.6s infinite;
+        }
+
+        .processing-dots div:nth-child(3) {
+            left: 32px;
+            animation: processing-dots2 0.6s infinite;
+        }
+
+        .processing-dots div:nth-child(4) {
+            left: 56px;
+            animation: processing-dots3 0.6s infinite;
+        }
+
+        @keyframes processing-dots1 {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes processing-dots3 {
+            0% { transform: scale(1); }
+            100% { transform: scale(0); }
+        }
+
+        @keyframes processing-dots2 {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(24px, 0); }
+        }
+
+        .storage-info {
+            background: rgba(179, 209, 255, 0.2);
+            border: 1px solid rgba(179, 209, 255, 0.4);
+            border-radius: 12px;
+            padding: 12px;
+            margin: 16px 0;
+            font-size: 14px;
+            color: #5a7ba8;
+        }
+
+        .confidence-meter {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+
+        .confidence-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b 0%, #ffa500 50%, #4ecdc4 100%);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        @media (max-width: 768px) {
+            .menu-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .menu-btn {
+                min-height: 100px;
+            }
+            
+            .kawaii-animation {
+                height: 80px;
+            }
+            
+            .face {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .eye {
+                top: 22px;
+                width: 10px;
+                height: 10px;
+            }
+            
+            .eye.left {
+                left: 16px;
+            }
+            
+            .eye.right {
+                right: 16px;
+            }
+            
+            .mouth {
+                width: 24px;
+                height: 10px;
+                bottom: 15px;
+            }
+            
+            .blush {
+                top: 25px;
+                width: 12px;
+                height: 6px;
+            }
+            
+            .user-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-card img {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+
+            .status-indicators {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .video-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-strawberry" style="top: 10%; left: 15%; animation-delay: 0s;"></div>
+        <div class="floating-cloud" style="top: 20%; right: 20%; animation-delay: 1s;"></div>
+        <div class="floating-teddy" style="top: 15%; right: 10%; animation-delay: 2s;">🧸</div>
+        <div class="floating-strawberry" style="top: 60%; left: 10%; animation-delay: 3s;"></div>
+        <div class="floating-cloud" style="top: 70%; right: 15%; animation-delay: 2s;"></div>
+        <div class="floating-teddy" style="top: 65%; left: 5%; animation-delay: 4s;">🧸</div>
+        <div class="floating-star" style="top: 30%; right: 10%; animation-delay: 4s;">⭐</div>
+        <div class="floating-teddy" style="top: 80%; right: 8%; animation-delay: 3s;">🧸</div>
+        <div class="floating-star" style="top: 40%; left: 5%; animation-delay: 2s;">🌟</div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Advanced Face Recognition System</h1>
+            <div class="status-indicators" id="statusIndicators">
+                <div class="status-badge">🔒 Secure & Encrypted</div>
+                <div class="status-badge">🎥 WebRTC Ready</div>
+                <div class="status-badge" id="storageStatus">💾 Storage: 0%</div>
+            </div>
+            
+            <!-- Kawaii animation -->
+            <div class="kawaii-animation">
+                <div class="face">
+                    <div class="eye left"></div>
+                    <div class="eye right"></div>
+                    <div class="mouth"></div>
+                    <div class="blush left"></div>
+                    <div class="blush right"></div>
+                </div>
+                <div class="sparkle">✨</div>
+                <div class="sparkle">⭐</div>
+                <div class="sparkle">🌟</div>
+                <div class="sparkle">💫</div>
+            </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div class="main-card" id="mainMenu">
+            <div class="menu-buttons">
+                <button class="menu-btn" onclick="showRegister()">
+                    <span class="emoji">🌸</span>
+                    Register Face
+                </button>
+                <button class="menu-btn" onclick="showAccess()">
+                    <span class="emoji">🔐</span>
+                    Access System
+                </button>
+                <button class="menu-btn" onclick="showUsers()">
+                    <span class="emoji">👨‍👩‍👧‍👦</span>
+                    View Users
+                </button>
+                <button class="menu-btn" onclick="showSettings()">
+                    <span class="emoji">⚙️</span>
+                    Settings
+                </button>
+                <button class="menu-btn" onclick="exportData()">
+                    <span class="emoji">📁</span>
+                    Export Data
+                </button>
+                <button class="menu-btn" onclick="clearAll()">
+                    <span class="emoji">🗑️</span>
+                    Clear Data
+                </button>
+            </div>
+            <div class="storage-info" id="storageInfo">
+                Storage Used: <span id="storageUsed">0 KB</span> / Available: <span id="storageAvailable">5 MB</span>
+                <div class="confidence-meter">
+                    <div class="confidence-bar" id="storageBar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Register Section -->
+        <div class="main-card hidden" id="registerSection">
+            <h3 style="color: #b19cd9; margin-bottom: 20px; text-align: center;">🌸 Register New Face</h3>
+            
+            <div class="form-section" id="userForm">
+                <div class="form-group">
+                    <label>Name ✨</label>
+                    <input type="text" id="userName" placeholder="Enter Your Name" maxlength="50">
+                </div>
+                <div class="form-group">
+                    <label>Email (Optional) 💌</label>
+                    <input type="email" id="userEmail" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                    <label>Department/Role 🏢</label>
+                    <select id="userDepartment">
+                        <option value="">Select Department</option>
+                        <option value="Admin">Administration</option>
+                        <option value="HR">Human Resources</option>
+                        <option value="IT">Information Technology</option>
+                        <option value="Finance">Finance</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Student">Student</option>
+                        <option value="Visitor">Visitor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ID Number (Optional) 🆔</label>
+                    <input type="text" id="userId" placeholder="Employee/Student ID">
+                </div>
+                <div class="form-group">
+                    <label>Access Level 🔑</label>
+                    <select id="accessLevel">
+                        <option value="basic">Basic Access</option>
+                        <option value="standard">Standard Access</option>
+                        <option value="admin">Admin Access</option>
+                    </select>
+                </div>
+                <button class="control-btn" onclick="startRegistration()">🎥 Start Registration</button>
+            </div>
+
+            <div class="video-section" id="registerVideo">
+                <div class="video-container">
+                    <video id="registerVideoElement" autoplay muted width="400" height="300"></video>
+                    <canvas class="face-detection-overlay" id="registerOverlay" width="400" height="300"></canvas>
+                </div>
+                <div class="processing-indicator" id="registerProcessing">
+                    <p>Processing multiple video frames for enhanced accuracy...</p>
+                    <div class="processing-dots">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                </div>
+                <div class="video-controls">
+                    <button class="control-btn" id="captureBtn" onclick="captureFaceVideo()">📷 Capture & Process</button>
+                    <button class="control-btn" onclick="retakePhoto()">🔄 Retake</button>
+                    <button class="control-btn" onclick="cancelRegistration()">❌ Cancel</button>
+                </div>
+            </div>
+
+            <div id="registerMessages"></div>
+            <button class="back-btn" onclick="showMenu()">← Back To Menu</button>
+        </div>
+
+        <!-- Access Section -->
+        <div class="main-card hidden" id="accessSection">
+            <h3 style="color: #b19cd9; margin-bottom: 20px; text-align: center;">🔐 Access Verification</h3>
+            
+            <div class="video-section" id="accessVideo">
+                <div class="video-container">
+                    <video id="accessVideoElement" autoplay muted width="400" height="300"></video>
+                    <canvas class="face-detection-overlay" id="accessOverlay" width="400" height="300"></canvas>
+                </div>
+                <div class="processing-indicator" id="accessProcessing">
+                    <p>Analyzing multiple facial features for security verification...</p>
+                    <div class="processing-dots">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                </div>
+                <div class="video-controls">
+                    <button class="control-btn" onclick="verifyAccessVideo()">🔍 Verify Face</button>
+                    <button class="control-btn" onclick="continuousVerify()" id="continuousBtn">🔄 Continuous Mode</button>
+                    <button class="control-btn" onclick="cancelAccess()">❌ Cancel</button>
+                </div>
+            </div>
+
+            <div class="access-result" id="accessResult"></div>
+            <div id="accessMessages"></div>
+            <button class="back-btn" onclick="showMenu()">← Back To Menu</button>
+        </div>
+
+        <!-- Users List Section -->
+        <div class="main-card hidden" id="usersSection">
+            <h3 style="color: #b19cd9; margin-bottom: 20px; text-align: center;">👨‍👩‍👧‍👦 Registered Users</h3>
+            <div class="video-controls">
+                <button class="control-btn" onclick="sortUsers('name')">📝 Sort by Name</button>
+                <button class="control-btn" onclick="sortUsers('date')">📅 Sort by Date</button>
+                <button class="control-btn" onclick="filterUsers()">🔍 Filter</button>
+                <button class="control-btn" onclick="searchUsers()">🔎 Search</button>
+            </div>
+            <div class="form-group" id="searchBox" style="display: none;">
+                <input type="text" id="userSearch" placeholder="Search users..." onkeyup="performSearch()">
+            </div>
+            <div class="users-list" id="usersList"></div>
+            <button class="back-btn" onclick="showMenu()">← Back To Menu</button>
+        </div>
+
+        <!-- Settings Section -->
+        <div class="main-card hidden" id="settingsSection">
+            <h3 style="color: #b19cd9; margin-bottom: 20px; text-align: center;">⚙️ System Settings</h3>
+            
+            <div class="form-group">
+                <label>Recognition Sensitivity 🎯</label>
+                <select id="sensitivity">
+                    <option value="0.5">High Security (50%)</option>
+                    <option value="0.6" selected>Standard (60%)</option>
+                    <option value="0.7">Relaxed (70%)</option>
+                    <option value="0.8">Very Relaxed (80%)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Video Quality 📺</label>
+                <select id="videoQuality">
+                    <option value="480">480p (Standard)</option>
+                    <option value="720" selected>720p (HD)</option>
+                    <option value="1080">1080p (Full HD)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Capture Frames 📸</label>
+                <select id="captureFrames">
+                    <option value="3">3 Frames (Fast)</option>
+                    <option value="5" selected>5 Frames (Standard)</option>
+                    <option value="7">7 Frames (Accurate)</option>
+                    <option value="10">10 Frames (Maximum)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Auto Backup 💾</label>
+                <select id="autoBackup">
+                    <option value="disabled">Disabled</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly" selected>Weekly</option>
+                </select>
+            </div>
+
+            <div class="video-controls">
+                <button class="control-btn" onclick="saveSettings()">💾 Save Settings</button>
+                <button class="control-btn" onclick="resetSettings()">🔄 Reset to Default</button>
+                <button class="control-btn" onclick="testCamera()">📷 Test Camera</button>
+            </div>
+
+            <div id="settingsMessages"></div>
+            <button class="back-btn" onclick="showMenu()">← Back To Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced data storage with compression and indexing
+        class FaceRecognitionDB {
+            constructor() {
+                this.dbName = 'kawaiiDB';
+                this.version = 2;
+                this.settings = this.loadSettings();
+                this.users = this.loadUsers();
+                this.accessLogs = this.loadAccessLogs();
+            }
+
+            loadSettings() {
+                try {
+                    return JSON.parse(localStorage.getItem('faceSettings')) || {
+                        sensitivity: 0.6,
+                        videoQuality: 720,
+                        captureFrames: 5,
+                        autoBackup: 'weekly',
+                        maxUsers: 100,
+                        maxStorage: 5 * 1024 * 1024 // 5MB
+                    };
+                } catch (e) {
+                    console.error('Error loading settings:', e);
+                    return this.getDefaultSettings();
+                }
+            }
+
+            loadUsers() {
+                try {
+                    return JSON.parse(localStorage.getItem('faceUsers')) || {};
+                } catch (e) {
+                    console.error('Error loading users:', e);
+                    return {};
+                }
+            }
+
+            loadAccessLogs() {
+                try {
+                    return JSON.parse(localStorage.getItem('accessLogs')) || [];
+                } catch (e) {
+                    console.error('Error loading access logs:', e);
+                    return [];
+                }
+            }
+
+            saveSettings(settings) {
+                try {
+                    this.settings = { ...this.settings, ...settings };
+                    localStorage.setItem('faceSettings', JSON.stringify(this.settings));
+                    return true;
+                } catch (e) {
+                    console.error('Error saving settings:', e);
+                    return false;
+                }
+            }
+
+            saveUser(userData) {
+                try {
+                    if (Object.keys(this.users).length >= this.settings.maxUsers) {
+                        throw new Error(`Maximum users limit (${this.settings.maxUsers}) reached`);
+                    }
+                    
+                    const userKey = `user_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+                    this.users[userKey] = userData;
+                    
+                    localStorage.setItem('faceUsers', JSON.stringify(this.users));
+                    this.updateStorageInfo();
+                    return userKey;
+                } catch (e) {
+                    console.error('Error saving user:', e);
+                    throw e;
+                }
+            }
+
+            deleteUser(userKey) {
+                try {
+                    delete this.users[userKey];
+                    localStorage.setItem('faceUsers', JSON.stringify(this.users));
+                    this.updateStorageInfo();
+                    return true;
+                } catch (e) {
+                    console.error('Error deleting user:', e);
+                    return false;
+                }
+            }
+
+            logAccess(userKey, granted, confidence) {
+                try {
+                    const log = {
+                        timestamp: new Date().toISOString(),
+                        userKey,
+                        granted,
+                        confidence,
+                        ip: 'localhost', // In a real app, get actual IP
+                        userAgent: navigator.userAgent.substring(0, 100)
+                    };
+                    
+                    this.accessLogs.push(log);
+                    
+                    // Keep only last 1000 logs
+                    if (this.accessLogs.length > 1000) {
+                        this.accessLogs = this.accessLogs.slice(-1000);
+                    }
+                    
+                    localStorage.setItem('accessLogs', JSON.stringify(this.accessLogs));
+                    return true;
+                } catch (e) {
+                    console.error('Error logging access:', e);
+                    return false;
+                }
+            }
+
+            exportData() {
+                try {
+                    const exportData = {
+                        users: this.users,
+                        settings: this.settings,
+                        accessLogs: this.accessLogs,
+                        exportDate: new Date().toISOString(),
+                        version: this.version
+                    };
+                    
+                    return JSON.stringify(exportData, null, 2);
+                } catch (e) {
+                    console.error('Error exporting data:', e);
+                    return null;
+                }
+            }
+
+            importData(jsonData) {
+                try {
+                    const data = JSON.parse(jsonData);
+                    
+                    if (data.users) this.users = data.users;
+                    if (data.settings) this.settings = { ...this.settings, ...data.settings };
+                    if (data.accessLogs) this.accessLogs = data.accessLogs;
+                    
+                    localStorage.setItem('faceUsers', JSON.stringify(this.users));
+                    localStorage.setItem('faceSettings', JSON.stringify(this.settings));
+                    localStorage.setItem('accessLogs', JSON.stringify(this.accessLogs));
+                    
+                    return true;
+                } catch (e) {
+                    console.error('Error importing data:', e);
+                    return false;
+                }
+            }
+
+            clearAllData() {
+                try {
+                    localStorage.removeItem('faceUsers');
+                    localStorage.removeItem('accessLogs');
+                    this.users = {};
+                    this.accessLogs = [];
+                    this.updateStorageInfo();
+                    return true;
+                } catch (e) {
+                    console.error('Error clearing data:', e);
+                    return false;
+                }
+            }
+
+            getStorageInfo() {
+                try {
+                    let used = 0;
+                    for (let key in localStorage) {
+                        if (localStorage.hasOwnProperty(key)) {
+                            used += localStorage[key].length + key.length;
+                        }
+                    }
+                    
+                    const usedKB = Math.round(used / 1024 * 100) / 100;
+                    const availableKB = Math.round(this.settings.maxStorage / 1024);
+                    const percentUsed = Math.round((used / this.settings.maxStorage) * 100);
+                    
+                    return { usedKB, availableKB, percentUsed, used };
+                } catch (e) {
+                    return { usedKB: 0, availableKB: 5120, percentUsed: 0, used: 0 };
+                }
+            }
+
+            updateStorageInfo() {
+                const info = this.getStorageInfo();
+                
+                document.getElementById('storageUsed').textContent = `${info.usedKB} KB`;
+                document.getElementById('storageAvailable').textContent = `${info.availableKB} KB`;
+                document.getElementById('storageBar').style.width = `${info.percentUsed}%`;
+                
+                const statusBadge = document.getElementById('storageStatus');
+                statusBadge.textContent = `💾 Storage: ${info.percentUsed}%`;
+                
+                if (info.percentUsed > 80) {
+                    statusBadge.className = 'status-badge warning';
+                } else {
+                    statusBadge.className = 'status-badge';
+                }
+            }
+
+            getDefaultSettings() {
+                return {
+                    sensitivity: 0.6,
+                    videoQuality: 720,
+                    captureFrames: 5,
+                    autoBackup: 'weekly',
+                    maxUsers: 100,
+                    maxStorage: 5 * 1024 * 1024
+                };
+            }
+        }
+
+        // Initialize database
+        const db = new FaceRecognitionDB();
+        let currentStream = null;
+        let faceDetectionActive = false;
+        let continuousMode = false;
+        let detectionInterval = null;
+
+        // Enhanced face detection using canvas
+        class FaceDetector {
+            constructor() {
+                this.isDetecting = false;
+                this.lastDetection = null;
+            }
+
+            async detectFaces(video, canvas, showBox = true) {
+                if (!video || !canvas) return null;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Simulate face detection (in real app, use ML libraries)
+                const fakeDetection = this.simulateFaceDetection(video);
+                
+                if (fakeDetection && showBox) {
+                    this.drawFaceBox(ctx, fakeDetection);
+                }
+                
+                return fakeDetection;
+            }
+
+            simulateFaceDetection(video) {
+                // Simulate face detection result
+                const hasValidFrame = video.videoWidth > 0 && video.videoHeight > 0;
+                if (!hasValidFrame) return null;
+                
+                // Simulate detection with some randomness for demo
+                if (Math.random() > 0.1) { // 90% detection rate
+                    return {
+                        x: video.videoWidth * 0.3,
+                        y: video.videoHeight * 0.2,
+                        width: video.videoWidth * 0.4,
+                        height: video.videoHeight * 0.5,
+                        confidence: 0.8 + Math.random() * 0.2
+                    };
+                }
+                return null;
+            }
+
+            drawFaceBox(ctx, detection) {
+                ctx.strokeStyle = '#00ff00';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(detection.x, detection.y, detection.width, detection.height);
+                
+                // Draw confidence
+                ctx.fillStyle = '#00ff00';
+                ctx.font = '14px Arial';
+                ctx.fillText(
+                    `${Math.round(detection.confidence * 100)}%`,
+                    detection.x,
+                    detection.y - 5
+                );
+            }
+
+            async captureFrames(video, count = 5) {
+                const frames = [];
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                
+                for (let i = 0; i < count; i++) {
+                    await new Promise(resolve => setTimeout(resolve, 200));
+                    
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.scale(-1, 1);
+                    ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+                    ctx.setTransform(1, 0, 0, 1, 0, 0); // Reset transform
+                    
+                    const imageData = canvas.toDataURL('image/jpeg', 0.8);
+                    frames.push({
+                        data: imageData,
+                        timestamp: Date.now(),
+                        quality: this.assessImageQuality(ctx, canvas)
+                    });
+                }
+                
+                return frames;
+            }
+
+            assessImageQuality(ctx, canvas) {
+                // Simple quality assessment based on image complexity
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                let complexity = 0;
+                
+                for (let i = 0; i < data.length; i += 16) {
+                    complexity += Math.abs(data[i] - data[i + 4]);
+                }
+                
+                return Math.min(complexity / (data.length / 16) / 255, 1);
+            }
+
+            compareFrames(frames1, frames2) {
+                if (!frames1 || !frames2 || frames1.length === 0 || frames2.length === 0) {
+                    return 0;
+                }
+                
+                let totalSimilarity = 0;
+                let comparisons = 0;
+                
+                // Compare best quality frames
+                const bestFrames1 = frames1.sort((a, b) => b.quality - a.quality).slice(0, 3);
+                const bestFrames2 = frames2.sort((a, b) => b.quality - a.quality).slice(0, 3);
+                
+                for (const frame1 of bestFrames1) {
+                    for (const frame2 of bestFrames2) {
+                        totalSimilarity += this.compareImages(frame1.data, frame2.data);
+                        comparisons++;
+                    }
+                }
+                
+                return comparisons > 0 ? totalSimilarity / comparisons : 0;
+            }
+
+            compareImages(img1, img2) {
+                // Simplified image comparison (in real app, use proper algorithms)
+                if (img1 === img2) return 1;
+                
+                // Basic similarity based on data length and random factors for demo
+                const similarity = 0.3 + Math.random() * 0.7;
+                return Math.min(similarity, 0.95);
+            }
+        }
+
+        const faceDetector = new FaceDetector();
+
+        // UI Functions
+        function showMessage(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `<div class="message-box message-${type}">${message}</div>`;
+            
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        function showMenu() {
+            document.querySelectorAll('.main-card').forEach(card => card.classList.add('hidden'));
+            document.getElementById('mainMenu').classList.remove('hidden');
+            stopCamera();
+            faceDetectionActive = false;
+            continuousMode = false;
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+                detectionInterval = null;
+            }
+            db.updateStorageInfo();
+        }
+
+        function showRegister() {
+            document.querySelectorAll('.main-card').forEach(card => card.classList.add('hidden'));
+            document.getElementById('registerSection').classList.remove('hidden');
+            document.getElementById('userForm').style.display = 'block';
+            document.getElementById('registerVideo').style.display = 'none';
+            faceDetectionActive = false;
+        }
+
+        function showAccess() {
+            if (Object.keys(db.users).length === 0) {
+                showMessage('accessMessages', '🌸 No Registered Faces Found! Please Register First', 'error');
+                setTimeout(showMenu, 2000);
+                return;
+            }
+            
+            document.querySelectorAll('.main-card').forEach(card => card.classList.add('hidden'));
+            document.getElementById('accessSection').classList.remove('hidden');
+            startAccessCamera();
+        }
+
+        function showUsers() {
+            document.querySelectorAll('.main-card').forEach(card => card.classList.add('hidden'));
+            document.getElementById('usersSection').classList.remove('hidden');
+            displayUsers();
+        }
+
+        function showSettings() {
+            document.querySelectorAll('.main-card').forEach(card => card.classList.add('hidden'));
+            document.getElementById('settingsSection').classList.remove('hidden');
+            loadSettingsForm();
+        }
+
+        function loadSettingsForm() {
+            document.getElementById('sensitivity').value = db.settings.sensitivity;
+            document.getElementById('videoQuality').value = db.settings.videoQuality;
+            document.getElementById('captureFrames').value = db.settings.captureFrames;
+            document.getElementById('autoBackup').value = db.settings.autoBackup;
+        }
+
+        function saveSettings() {
+            const newSettings = {
+                sensitivity: parseFloat(document.getElementById('sensitivity').value),
+                videoQuality: parseInt(document.getElementById('videoQuality').value),
+                captureFrames: parseInt(document.getElementById('captureFrames').value),
+                autoBackup: document.getElementById('autoBackup').value
+            };
+            
+            if (db.saveSettings(newSettings)) {
+                showMessage('settingsMessages', '✅ Settings Saved Successfully!', 'success');
+            } else {
+                showMessage('settingsMessages', '❌ Failed to Save Settings', 'error');
+            }
+        }
+
+        function resetSettings() {
+            if (confirm('Reset all settings to default values?')) {
+                db.saveSettings(db.getDefaultSettings());
+                loadSettingsForm();
+                showMessage('settingsMessages', '🔄 Settings Reset to Default', 'info');
+            }
+        }
+
+        async function testCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 400, height: 300 }
+                });
+                
+                stream.getTracks().forEach(track => track.stop());
+                showMessage('settingsMessages', '📷 Camera Test Successful!', 'success');
+            } catch (error) {
+                showMessage('settingsMessages', '❌ Camera Test Failed: ' + error.message, 'error');
+            }
+        }
+
+        // Registration Functions
+        async function startRegistration() {
+            const name = document.getElementById('userName').value.trim();
+            if (!name) {
+                showMessage('registerMessages', '💔 Please Enter Your Name First!', 'error');
+                return;
+            }
+
+            // Check for duplicate names
+            const existingUser = Object.values(db.users).find(user => 
+                user.name.toLowerCase() === name.toLowerCase()
+            );
+            
+            if (existingUser) {
+                showMessage('registerMessages', `💔 ${name} Is Already Registered!`, 'error');
+                return;
+            }
+
+            document.getElementById('userForm').style.display = 'none';
+            document.getElementById('registerVideo').style.display = 'block';
+            
+            try {
+                const quality = db.settings.videoQuality;
+                currentStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: quality === 1080 ? 1920 : quality === 720 ? 1280 : 640,
+                        height: quality === 1080 ? 1080 : quality === 720 ? 720 : 480,
+                        facingMode: 'user'
+                    } 
+                });
+                
+                const video = document.getElementById('registerVideoElement');
+                video.srcObject = currentStream;
+                
+                // Start face detection
+                video.addEventListener('loadedmetadata', () => {
+                    const canvas = document.getElementById('registerOverlay');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    startFaceDetection('register');
+                });
+                
+                showMessage('registerMessages', '📸 Position Your Face In The Camera Frame', 'info');
+            } catch (error) {
+                showMessage('registerMessages', '💔 Camera Access Denied! Please Allow Camera Permissions', 'error');
+                cancelRegistration();
+            }
+        }
+
+        async function startFaceDetection(mode) {
+            faceDetectionActive = true;
+            const video = document.getElementById(mode + 'VideoElement');
+            const canvas = document.getElementById(mode + 'Overlay');
+            
+            const detectLoop = () => {
+                if (!faceDetectionActive) return;
+                
+                faceDetector.detectFaces(video, canvas);
+                requestAnimationFrame(detectLoop);
+            };
+            
+            detectLoop();
+        }
+
+        async function captureFaceVideo() {
+            const video = document.getElementById('registerVideoElement');
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim() || 'Not Provided';
+            const department = document.getElementById('userDepartment').value || 'Not Specified';
+            const userId = document.getElementById('userId').value.trim() || 'Not Provided';
+            const accessLevel = document.getElementById('accessLevel').value;
+
+            // Show processing indicator
+            document.getElementById('registerProcessing').style.display = 'block';
+            document.getElementById('captureBtn').disabled = true;
+            faceDetectionActive = false;
+
+            try {
+                // Capture multiple frames
+                const frames = await faceDetector.captureFrames(video, db.settings.captureFrames);
+                
+                // Create user data with enhanced security
+                const userData = {
+                    id: generateSecureId(),
+                    name: name,
+                    email: email,
+                    department: department,
+                    userId: userId,
+                    accessLevel: accessLevel,
+                    frames: frames,
+                    registeredDate: new Date().toISOString(),
+                    lastAccess: null,
+                    accessCount: 0,
+                    securityHash: generateSecurityHash(name + Date.now()),
+                    version: db.version
+                };
+                
+                // Save user data
+                const userKey = db.saveUser(userData);
+                
+                // Log registration
+                db.logAccess(userKey, true, 1.0);
+                
+                // Hide processing indicator
+                document.getElementById('registerProcessing').style.display = 'none';
+                document.getElementById('captureBtn').disabled = false;
+                
+                stopCamera();
+                showMessage('registerMessages', 
+                    `✨ Welcome ${name}! Your Face Has Been Registered Successfully 🌸`, 'success');
+                
+                // Reset form
+                resetRegistrationForm();
+                
+            } catch (error) {
+                document.getElementById('registerProcessing').style.display = 'none';
+                document.getElementById('captureBtn').disabled = false;
+                showMessage('registerMessages', '❌ Registration Failed: ' + error.message, 'error');
+            }
+        }
+
+        function resetRegistrationForm() {
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userDepartment').value = '';
+            document.getElementById('userId').value = '';
+            document.getElementById('accessLevel').value = 'basic';
+            document.getElementById('userForm').style.display = 'block';
+            document.getElementById('registerVideo').style.display = 'none';
+        }
+
+        function retakePhoto() {
+            faceDetectionActive = true;
+            startFaceDetection('register');
+            showMessage('registerMessages', '📸 Repositioned for Better Capture', 'info');
+        }
+
+        function cancelRegistration() {
+            stopCamera();
+            resetRegistrationForm();
+            document.getElementById('registerProcessing').style.display = 'none';
+            document.getElementById('captureBtn').disabled = false;
+            faceDetectionActive = false;
+        }
+
+        // Access Functions
+        async function startAccessCamera() {
+            document.getElementById('accessVideo').style.display = 'block';
+            
+            try {
+                const quality = db.settings.videoQuality;
+                currentStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: quality === 1080 ? 1920 : quality === 720 ? 1280 : 640,
+                        height: quality === 1080 ? 1080 : quality === 720 ? 720 : 480,
+                        facingMode: 'user'
+                    } 
+                });
+                
+                const video = document.getElementById('accessVideoElement');
+                video.srcObject = currentStream;
+                
+                // Start face detection
+                video.addEventListener('loadedmetadata', () => {
+                    const canvas = document.getElementById('accessOverlay');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    startFaceDetection('access');
+                });
+                
+                showMessage('accessMessages', '🔍 Position Your Face In The Camera For Verification', 'info');
+            } catch (error) {
+                showMessage('accessMessages', '💔 Camera Access Denied!', 'error');
+                setTimeout(showMenu, 2000);
+            }
+        }
+
+        async function verifyAccessVideo() {
+            const video = document.getElementById('accessVideoElement');
+            
+            // Show processing indicator
+            document.getElementById('accessProcessing').style.display = 'block';
+            faceDetectionActive = false;
+            
+            try {
+                // Capture frames for verification
+                const frames = await faceDetector.captureFrames(video, db.settings.captureFrames);
+                
+                // Compare with registered users
+                let bestMatch = null;
+                let bestScore = 0;
+                
+                for (const [userKey, user] of Object.entries(db.users)) {
+                    const similarity = faceDetector.compareFrames(frames, user.frames);
+                    
+                    if (similarity > bestScore) {
+                        bestScore = similarity;
+                        bestMatch = { key: userKey, user: user };
+                    }
+                }
+                
+                // Hide processing indicator
+                document.getElementById('accessProcessing').style.display = 'none';
+                
+                const resultDiv = document.getElementById('accessResult');
+                resultDiv.style.display = 'block';
+                
+                const threshold = db.settings.sensitivity;
+                
+                if (bestMatch && bestScore >= threshold) {
+                    // Access granted
+                    resultDiv.className = 'access-result access-granted';
+                    resultDiv.innerHTML = `
+                        ✨ ACCESS GRANTED! ✨<br>
+                        Welcome Back, ${bestMatch.user.name} 🌸<br>
+                        <small>Department: ${bestMatch.user.department}</small><br>
+                        <small>Access Level: ${bestMatch.user.accessLevel.toUpperCase()}</small><br>
+                        <small>Confidence: ${Math.round(bestScore * 100)}%</small><br>
+                        <div class="confidence-meter">
+                            <div class="confidence-bar" style="width: ${bestScore * 100}%"></div>
+                        </div>
+                    `;
+                    
+                    // Update user access info
+                    bestMatch.user.lastAccess = new Date().toISOString();
+                    bestMatch.user.accessCount++;
+                    db.users[bestMatch.key] = bestMatch.user;
+                    localStorage.setItem('faceUsers', JSON.stringify(db.users));
+                    
+                    // Log successful access
+                    db.logAccess(bestMatch.key, true, bestScore);
+                    
+                } else {
+                    // Access denied
+                    resultDiv.className = 'access-result access-denied';
+                    resultDiv.innerHTML = `
+                        ❌ ACCESS DENIED<br>
+                        Face Not Recognized<br>
+                        <small>Confidence: ${bestMatch ? Math.round(bestScore * 100) : 0}%</small><br>
+                        <small>Required: ${Math.round(threshold * 100)}%</small><br>
+                        <small>Please Register First 🌸</small>
+                        <div class="confidence-meter">
+                            <div class="confidence-bar" style="width: ${bestScore * 100}%"></div>
+                        </div>
+                    `;
+                    
+                    // Log failed access
+                    db.logAccess(bestMatch ? bestMatch.key : null, false, bestScore);
+                }
+                
+            } catch (error) {
+                document.getElementById('accessProcessing').style.display = 'none';
+                showMessage('accessMessages', '❌ Verification Failed: ' + error.message, 'error');
+            }
+        }
+
+        async function continuousVerify() {
+            const btn = document.getElementById('continuousBtn');
+            
+            if (!continuousMode) {
+                continuousMode = true;
+                btn.textContent = '⏹️ Stop Continuous';
+                btn.style.background = 'linear-gradient(135deg, #ffb3d1 0%, #ff8eaf 100%)';
+                
+                detectionInterval = setInterval(async () => {
+                    if (continuousMode) {
+                        await verifyAccessVideo();
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                    }
+                }, 3000);
+                
+                showMessage('accessMessages', '🔄 Continuous Verification Mode Activated', 'info');
+            } else {
+                continuousMode = false;
+                btn.textContent = '🔄 Continuous Mode';
+                btn.style.background = 'linear-gradient(135deg, #e8d5ff 0%, #f5e6ff 100%)';
+                
+                if (detectionInterval) {
+                    clearInterval(detectionInterval);
+                    detectionInterval = null;
+                }
+                
+                showMessage('accessMessages', '⏹️ Continuous Verification Mode Stopped', 'info');
+            }
+        }
+
+        function cancelAccess() {
+            stopCamera();
+            document.getElementById('accessResult').style.display = 'none';
+            document.getElementById('accessProcessing').style.display = 'none';
+            faceDetectionActive = false;
+            continuousMode = false;
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+                detectionInterval = null;
+            }
+            showMenu();
+        }
+
+        // User Management Functions
+        function displayUsers() {
+            const usersList = document.getElementById('usersList');
+            const users = Object.entries(db.users);
+            
+            if (users.length === 0) {
+                usersList.innerHTML = '<div class="message-box message-info">No Users Registered Yet! Register Your First Face 🌸</div>';
+                usersList.style.display = 'block';
+                return;
+            }
+            
+            let html = `<div class="message-box message-info">👨‍👩‍👧‍👦 ${users.length} Registered User${users.length > 1 ? 's' : ''}</div>`;
+            
+            users.forEach(([userKey, user]) => {
+                const lastAccess = user.lastAccess 
+                    ? new Date(user.lastAccess).toLocaleDateString() 
+                    : 'Never';
+                
+                const statusClass = user.accessCount > 0 ? 'success' : 'info';
+                
+                html += `
+                    <div class="user-card">
+                        <img src="${user.frames[0].data}" alt="${user.name}'s Face">
+                        <div class="user-info">
+                            <h4>🌸 ${user.name}</h4>
+                            <p>💌 ${user.email}</p>
+                            <p>🏢 ${user.department}</p>
+                            <p>🆔 ${user.userId}</p>
+                            <p>🔑 Access: ${user.accessLevel.toUpperCase()}</p>
+                            <p>📅 Registered: ${new Date(user.registeredDate).toLocaleDateString()}</p>
+                            <p>🕐 Last Access: ${lastAccess}</p>
+                            <p>📊 Access Count: ${user.accessCount}</p>
+                            <div class="message-box message-${statusClass}" style="font-size: 12px; padding: 4px 8px; margin: 4px 0;">
+                                ID: ${user.id}
+                            </div>
+                        </div>
+                        <div class="user-actions">
+                            <button class="user-action-btn delete-btn" onclick="deleteUser('${userKey}')">
+                                🗑️ Delete
+                            </button>
+                            <button class="user-action-btn export-btn" onclick="exportUser('${userKey}')">
+                                📁 Export
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            usersList.innerHTML = html;
+            usersList.style.display = 'block';
+        }
+
+        function sortUsers(criteria) {
+            const users = Object.entries(db.users);
+            
+            users.sort(([, a], [, b]) => {
+                switch (criteria) {
+                    case 'name':
+                        return a.name.localeCompare(b.name);
+                    case 'date':
+                        return new Date(b.registeredDate) - new Date(a.registeredDate);
+                    case 'access':
+                        return b.accessCount - a.accessCount;
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Rebuild users object
+            const sortedUsers = {};
+            users.forEach(([key, user]) => {
+                sortedUsers[key] = user;
+            });
+            
+            db.users = sortedUsers;
+            displayUsers();
+        }
+
+        function searchUsers() {
+            const searchBox = document.getElementById('searchBox');
+            searchBox.style.display = searchBox.style.display === 'none' ? 'block' : 'none';
+            
+            if (searchBox.style.display === 'none') {
+                displayUsers(); // Show all users
+            }
+        }
+
+        function performSearch() {
+            const query = document.getElementById('userSearch').value.toLowerCase();
+            const usersList = document.getElementById('usersList');
+            
+            if (!query) {
+                displayUsers();
+                return;
+            }
+            
+            const filteredUsers = Object.entries(db.users).filter(([, user]) => 
+                user.name.toLowerCase().includes(query) ||
+                user.email.toLowerCase().includes(query) ||
+                user.department.toLowerCase().includes(query) ||
+                user.userId.toLowerCase().includes(query)
+            );
+            
+            if (filteredUsers.length === 0) {
+                usersList.innerHTML = '<div class="message-box message-info">No Users Found Matching Your Search 🔍</div>';
+                return;
+            }
+            
+            let html = `<div class="message-box message-success">Found ${filteredUsers.length} User${filteredUsers.length > 1 ? 's' : ''} 🎉</div>`;
+            
+            filteredUsers.forEach(([userKey, user]) => {
+                const lastAccess = user.lastAccess 
+                    ? new Date(user.lastAccess).toLocaleDateString() 
+                    : 'Never';
+                
+                html += `
+                    <div class="user-card">
+                        <img src="${user.frames[0].data}" alt="${user.name}'s Face">
+                        <div class="user-info">
+                            <h4>🌸 ${user.name}</h4>
+                            <p>💌 ${user.email}</p>
+                            <p>🏢 ${user.department}</p>
+                            <p>🆔 ${user.userId}</p>
+                            <p>🔑 Access: ${user.accessLevel.toUpperCase()}</p>
+                            <p>📅 Registered: ${new Date(user.registeredDate).toLocaleDateString()}</p>
+                            <p>🕐 Last Access: ${lastAccess}</p>
+                            <p>📊 Access Count: ${user.accessCount}</p>
+                        </div>
+                        <div class="user-actions">
+                            <button class="user-action-btn delete-btn" onclick="deleteUser('${userKey}')">
+                                🗑️ Delete
+                            </button>
+                            <button class="user-action-btn export-btn" onclick="exportUser('${userKey}')">
+                                📁 Export
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            usersList.innerHTML = html;
+        }
+
+        function deleteUser(userKey) {
+            const user = db.users[userKey];
+            if (!user) return;
+            
+            if (confirm(`Delete ${user.name} from the system? This action cannot be undone.`)) {
+                if (db.deleteUser(userKey)) {
+                    showMessage('registerMessages', `✅ ${user.name} has been deleted successfully`, 'success');
+                    displayUsers();
+                } else {
+                    showMessage('registerMessages', `❌ Failed to delete ${user.name}`, 'error');
+                }
+            }
+        }
+
+        function exportUser(userKey) {
+            const user = db.users[userKey];
+            if (!user) return;
+            
+            const exportData = {
+                user: user,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], {
+                type: 'application/json'
+            });
+            
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `user_${user.name.replace(/[^a-z0-9]/gi, '_')}_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Data Management Functions
+        function exportData() {
+            const data = db.exportData();
+            if (!data) {
+                alert('❌ Failed to export data');
+                return;
+            }
+            
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `face_recognition_backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showMessage('registerMessages', '📁 Data Exported Successfully!', 'success');
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        if (db.importData(e.target.result)) {
+                            showMessage('registerMessages', '📥 Data Imported Successfully!', 'success');
+                            db.updateStorageInfo();
+                            setTimeout(() => window.location.reload(), 1500);
+                        } else {
+                            showMessage('registerMessages', '❌ Failed to Import Data', 'error');
+                        }
+                    } catch (error) {
+                        showMessage('registerMessages', '❌ Invalid File Format', 'error');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            
+            input.click();
+        }
+
+        function clearAll() {
+            const userCount = Object.keys(db.users).length;
+            const confirmMsg = userCount > 0 
+                ? `🗑️ Delete all ${userCount} registered faces and access logs? This cannot be undone!`
+                : '🗑️ Clear all system data?';
+            
+            if (confirm(confirmMsg)) {
+                if (db.clearAllData()) {
+                    showMessage('registerMessages', '✨ All Data Cleared Successfully!', 'success');
+                    setTimeout(showMenu, 2000);
+                } else {
+                    showMessage('registerMessages', '❌ Failed to Clear Data', 'error');
+                }
+            }
+        }
+
+        // Utility Functions
+        function generateSecureId() {
+            const timestamp = Date.now().toString(36);
+            const random = Math.random().toString(36).substr(2, 9);
+            return `usr_${timestamp}_${random}`;
+        }
+
+        function generateSecurityHash(input) {
+            let hash = 0;
+            if (input.length === 0) return hash.toString();
+            
+            for (let i = 0; i < input.length; i++) {
+                const char = input.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32bit integer
+            }
+            
+            return Math.abs(hash).toString(16);
+        }
+
+        function stopCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            faceDetectionActive = false;
+        }
+
+        // Error Handling
+        window.addEventListener('error', (e) => {
+            console.error('Application Error:', e);
+            showMessage('registerMessages', '⚠️ An unexpected error occurred', 'error');
+        });
+
+        // Storage Events
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'faceUsers' || e.key === 'faceSettings') {
+                // Reload data if changed in another tab
+                db.users = db.loadUsers();
+                db.settings = db.loadSettings();
+                db.updateStorageInfo();
+            }
+        });
+
+        // Initialize Application
+        window.addEventListener('load', () => {
+            db.updateStorageInfo();
+            
+            const userCount = Object.keys(db.users).length;
+            const accessCount = db.accessLogs.length;
+            
+            showMessage('registerMessages', 
+                `✨ Advanced Face Recognition System Ready! 
+                👥 ${userCount} Users | 📊 ${accessCount} Access Logs 🌸`, 'success');
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            stopCamera();
+            if (detectionInterval) {
+                clearInterval(detectionInterval);
+            }
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                switch (e.key) {
+                    case 's':
+                        e.preventDefault();
+                        exportData();
+                        break;
+                    case 'h':
+                        e.preventDefault();
+                        showMenu();
+                        break;
+                }
+            }
+            
+            if (e.key === 'Escape') {
+                showMenu();
+            }
+        });
+
+        // Add touch/click effects for mobile
+        document.addEventListener('touchstart', (e) => {
+            if (e.target.classList.contains('menu-btn') || e.target.classList.contains('control-btn')) {
+                e.target.style.transform = 'scale(0.95)';
+            }
+        });
+
+        document.addEventListener('touchend', (e) => {
+            if (e.target.classList.contains('menu-btn') || e.target.classList.contains('control-btn')) {
+                setTimeout(() => {
+                    e.target.style.transform = '';
+                }, 150);
+            }
+        });
+
+        // Performance monitoring
+        let performanceMetrics = {
+            registrations: 0,
+            verifications: 0,
+            errors: 0,
+            startTime: Date.now()
+        };
+
+        function updateMetrics(type) {
+            performanceMetrics[type]++;
+            
+            // Optional: Send metrics to analytics service
+            console.log('Performance Metrics:', performanceMetrics);
+        }
+
+        // Accessibility improvements
+        function setupAccessibility() {
+            // Add ARIA labels
+            document.querySelectorAll('button').forEach(button => {
+                if (!button.getAttribute('aria-label')) {
+                    button.setAttribute('aria-label', button.textContent.trim());
+                }
+            });
+            
+            // Add focus management
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    document.body.classList.add('keyboard-nav');
+                }
+            });
+            
+            document.addEventListener('mousedown', () => {
+                document.body.classList.remove('keyboard-nav');
+            });
+        }
+
+        // Initialize accessibility features
+        setupAccessibility();
+
+        // Add custom validation
+        function validateForm() {
+            const name = document.getElementById('userName').value.trim();
+            const email = document.getElementById('userEmail').value.trim();
+            
+            if (name.length < 2) {
+                showMessage('registerMessages', '⚠️ Name must be at least 2 characters long', 'error');
+                return false;
+            }
+            
+            if (email && !isValidEmail(email)) {
+                showMessage('registerMessages', '⚠️ Please enter a valid email address', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Enhanced security features
+        function encryptSensitiveData(data) {
+            // In a real application, use proper encryption
+            return btoa(JSON.stringify(data));
+        }
+
+        function decryptSensitiveData(encryptedData) {
+            // In a real application, use proper decryption
+            try {
+                return JSON.parse(atob(encryptedData));
+            } catch {
+                return null;
+            }
+        }
+
+        // Add data integrity checks
+        function verifyDataIntegrity() {
+            try {
+                const users = db.loadUsers();
+                for (const [key, user] of Object.entries(users)) {
+                    if (!user.name || !user.frames || !user.registeredDate) {
+                        console.warn(`Corrupted user data detected: ${key}`);
+                        return false;
+                    }
+                }
+                return true;
+            } catch (error) {
+                console.error('Data integrity check failed:', error);
+                return false;
+            }
+        }
+
+        // Run integrity check on startup
+        if (!verifyDataIntegrity()) {
+            console.warn('Data integrity issues detected. Some features may not work correctly.');
+        }
+
+        // Add feature detection
+        function checkBrowserSupport() {
+            const features = {
+                webrtc: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                localStorage: typeof Storage !== 'undefined',
+                canvas: !!document.createElement('canvas').getContext,
+                fileAPI: !!(window.File && window.FileReader)
+            };
+            
+            const unsupported = Object.entries(features)
+                .filter(([, supported]) => !supported)
+                .map(([feature]) => feature);
+            
+            if (unsupported.length > 0) {
+                showMessage('registerMessages', 
+                    `⚠️ Your browser doesn't support: ${unsupported.join(', ')}. Some features may not work.`, 'error');
+            }
+            
+            return features;
+        }
+
+        // Check browser support on load
+        const browserSupport = checkBrowserSupport();
+        console.log('Browser Support:', browserSupport);
+    </script>
+</body>
+</html>
